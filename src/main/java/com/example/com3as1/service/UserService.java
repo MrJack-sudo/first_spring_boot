@@ -23,4 +23,22 @@ public class UserService {
         userRepostitory.save(user);
     }
 
+    public User updateUser(Long id, User updateUser) {
+        User existingUser = userRepostitory.findById(id).orElse(null);
+
+        if (existingUser == null) {
+            return null;
+        }
+
+        existingUser.setUsername(updateUser.getUsername());
+        existingUser.setEmail(updateUser.getEmail());
+        existingUser.setPassword(updateUser.getPassword());
+
+        return userRepostitory.save(existingUser);
+
+    }
+
+    public void deleteUser(Long id) {
+        userRepostitory.deleteById(id);
+    }
 }
