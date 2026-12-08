@@ -1,0 +1,39 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8081:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/myspringboot
+      SPRING_DATASOURCE_USERNAME: springuser
+      SPRING_DATASOURCE_PASSWORD: springpass
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - .:/app # live source code from your machine
+      - gradle-cache:/root/.gradle # keep downloaded dependencies
+      - build:/app/build # container's build output, separate from your machine
+      - dotgradle:/app/.gradle
+
+  postgres:
+    image: postgres:17
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_DB: myspringboot
+      POSTGRES_USER: springuser
+      POSTGRES_PASSWORD: springpass
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  gradle-cache:
+  build:
+  dotgradle:
+  pgdata:
